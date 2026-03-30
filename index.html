@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Play video</title>
+<style>
+body { font-family: Arial; background:#f0f2f5; text-align:center; padding:20px; }
+.container { max-width:600px; margin:auto; }
+.item { background:white; margin:15px 0; padding:15px; border-radius:12px; box-shadow:0 3px 8px rgba(0,0,0,0.12); position:relative; }
+.banner { background:#ffe58f; color:#613400; padding:10px; border-radius:8px; margin-bottom:10px; font-weight:bold; }
+.play-button { padding:12px 30px; font-size:16px; background:#ff4d4f; color:white; border:none; border-radius:8px; cursor:pointer; margin-right:10px; }
+.play-button:hover { background:#ff7875; }
+.share-button { padding:10px 20px; font-size:14px; background:#1890ff; color:white; border:none; border-radius:6px; cursor:pointer; }
+.share-button:hover { background:#40a9ff; }
+input { padding:10px; width:70%; border-radius:6px; border:1px solid #ccc; margin-top:10px; }
+.add-button { margin-top:10px; padding:10px 20px; background:#1890ff; color:white; border:none; border-radius:6px; cursor:pointer; }
+.add-button:hover { background:#40a9ff; }
+</style>
+</head>
+<body>
+
+<div class="container">
+<h2>Turn a website into a Play Button.</h2>
+<div id="list"></div>
+
+<h3>Add Website Link</h3>
+<input type="text" id="linkInput" placeholder="https://website.com"><br>
+<button class="add-button" onclick="addLink()">Post</button>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js"></script>
+
+<script>
+// 🔥 Ganti config Firebase dengan milikmu
+const firebaseConfig = {
+  apiKey: "AIzaSyA61JEQ8eXgVqsXI9rgb0NyDaMYn3kR0sg",
+  authDomain: "america1-e98d6.firebaseapp.com",
+  databaseURL: "https://america1-e98d6-default-rtdb.firebaseio.com/",
+  projectId: "america1-e98d6"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+const listDiv = document.getElementById("list");
+
+// Load semua tombol Play
+function loadLinks(){
+  listDiv.innerHTML = "";
+  db.ref("links").once("value", snapshot=>{
+    snapshot.forEach(child=>{
+      const data = child.val();
+      const id = child.key;
+
+      const div = document.createElement("div");
+      div.className = "item";
+      div.innerHTML = `
+        <div class="banner"><script>
+  atOptions = {
+    'key' : '0260c30f3dfb0d311346f722b493ad72',
+    'format' : 'iframe',
+    'height' : 50,
+    'width' : 320,
+    'params' : {}
+  };
+</script>
+<script src="https://venisonglum.com/0260c30f3dfb0d311346f722b493ad72/invoke.js"></script>
+</div>
+        <button class="play-button" onclick="window.location.href='${data.link}'">▶ Play</button>
+        <button class="share-button" onclick="shareLink('${id}')">Share</button>
+      `;
+      listDiv.appendChild(div);
+    });
+  });
+}
+
+// Tambah link baru
+function addLink(){
+  const link = document.getElementById("linkInput").value.trim();
+  if(link===""){ alert("Masukkan link website!"); return; }
+  if(!link.startsWith("http")){ alert("Gunakan link lengkap, misal https://website.com"); return; }
+
+  db.ref("links").push({ link })
+    .then(()=> {
+      document.getElementById("linkInput").value = "";
+      loadLinks();
+    })
+    .catch(err=>{
+      console.error(err);
+      alert("Gagal menambahkan link.");
+    });
+}
+
+// Share link tombol Play
+function shareLink(id){
+  const shareUrl = window.location.origin + "/play.html?id=" + id;
+  prompt("Copy link ini untuk dibagikan:", shareUrl);
+}
+
+// Load awal
+loadLinks();
+</script>
+
+</body>
+</html>
